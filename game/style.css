@@ -19,8 +19,8 @@ body {
 #hud-timer.low { color: var(--red); }
 .icon-btn { font-size: 18px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--brass); background: var(--card); cursor: pointer; }
 .icon-btn:hover { background: #ffefc0; }
-#screen { min-height: 480px; }
-.panel { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 22px 26px; margin-top: 16px; box-shadow: 0 4px 18px rgba(60, 40, 10, .12); }
+#screen { min-height: 560px; display: flex; flex-direction: column; justify-content: center; }
+.panel { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 22px 26px; margin-top: 0; box-shadow: 0 4px 18px rgba(60, 40, 10, .12); }
 .title-panel, .end-panel { text-align: center; }
 .logo { font-size: 56px; }
 h1 { font-size: 44px; letter-spacing: 6px; margin: 4px 0; color: var(--brass-dk); }
@@ -59,9 +59,10 @@ h1 { font-size: 44px; letter-spacing: 6px; margin: 4px 0; color: var(--brass-dk)
 .feedback { font-size: 17px; font-weight: bold; margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #fff8e1; border-left: 5px solid var(--brass); }
 .split-word { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin: 18px 0 8px; }
 .letter { font-size: 44px; font-weight: bold; letter-spacing: 2px; padding: 4px 2px; background: #fff8e6; border: 1px solid var(--line); border-radius: 6px; margin: 2px 0; }
-.gap { width: 26px; height: 56px; border: none; background: transparent; cursor: pointer; font-size: 20px; color: var(--red); padding: 0; }
+.gap { width: 34px; height: 64px; border: none; background: transparent; cursor: pointer; font-size: 28px; color: var(--red); padding: 0; }
 .gap:hover { background: #ffe0b2; border-radius: 6px; }
 .gap.cut { background: #ffcdd2; border-radius: 6px; }
+.gap.cursor { outline: 3px solid var(--brass); background: #ffe9a8; }
 .gap.correct-cut { background: #c8e6c9; }
 .gap.wrong-cut { background: #ffcdd2; outline: 2px solid var(--red); }
 .split-hint { font-size: 15px; color: #6b5a3e; text-align: center; }
