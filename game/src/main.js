@@ -23,6 +23,8 @@ let secondsLeft = ROUND_SECONDS;
 let timerId = null;
 let feedback = '';
 let lastEvent = null;
+let splitCursor = 1; // SPLIT gap cursor (1..len-1), moved with ← →
+let splitCursorRound = -1;
 
 function announce(msg) { statusEl.textContent = msg; }
 
@@ -93,15 +95,15 @@ function renderTitle() {
     <p class="subtitle">Build Words from Their Bones</p>
     <p class="pitch">You never type a letter. Every word is built from <b>Greek &amp; Latin roots</b> —
     HYDRO <i>(water)</i> + PHOBIA <i>(fear)</i> = <b>HYDROPHOBIA</b> — and taken apart the same way.
-    <b>30 words · 24 roots · 2 round types · 10 rounds · 45 s each.</b></p>
+    <b>43 words · 24 roots · 2 round types · 10 rounds · 45 s each.</b></p>
     <div class="howto">
       <div class="howto-col"><h3>🔨 BUILD</h3><p>Read the definition, click root tiles in order to assemble the word. Wrong tile: −25.</p></div>
       <div class="howto-col"><h3>✂️ SPLIT</h3><p>Tap <i>between</i> letters to cut a word at its root boundaries, then press Enter.</p></div>
       <div class="howto-col"><h3>🏆 SCORE</h3><p>+100 per root · +50 round bonus · streak multiplier up to ×3 · hint −40 · no lives.</p></div>
     </div>
     <button id="btn-start" class="big-btn">▶ Start building — 10 rounds</button>
-    <p class="keys">Mouse: click tiles &amp; gaps · Keys: <b>1–7</b> tray tile · <b>Enter</b> submit split · <b>H</b> hint · <b>M</b> mute · <b>R</b> restart</p>
-    <p class="bank-note">Word bank: HYDROPHOBIA · TELESCOPE · MICROSCOPE · GEOLOGY · CHRONOMETER · SYNONYM … 30 words from 24 roots.</p>
+    <p class="keys">Mouse: click tiles &amp; gaps · Keys: <b>1–7</b> tray tile · <b>← →</b> + <b>Space</b> split cuts · <b>Enter</b> submit split · <b>H</b> hint · <b>M</b> mute · <b>R</b> restart</p>
+    <p class="bank-note">Word bank: HYDROPHOBIA · TELESCOPE · MICROSCOPE · GEOLOGY · CHRONOMETER · SYNONYM … 43 words from 24 roots.</p>
   </section>`;
   $('#btn-start').addEventListener('click', () => { sfx.click(); startGame(); });
 }
@@ -130,15 +132,18 @@ function renderBuild(r) {
 }
 
 function renderSplit(r) {
+  if (splitCursorRound !== game.roundIndex) { splitCursorRound = game.roundIndex; splitCursor = 1; }
+  splitCursor = Math.max(1, Math.min(r.word.word.length - 1, splitCursor));
   const letters = r.word.word.split('');
   const gaps = letters.map((ch, i) => {
     const gap = i + 1;
     const cut = r.cuts.has(gap);
     const boundary = r.boundaries.includes(gap);
     const shown = r.done ? boundary : cut;
+    const cursor = !r.done && gap === splitCursor;
     return `<span class="letter">${ch}</span>` +
       (i < letters.length - 1
-        ? `<button class="gap${cut ? ' cut' : ''}${r.done && boundary ? ' correct-cut' : ''}${r.done && cut && !boundary ? ' wrong-cut' : ''}" data-gap="${gap}" title="Tap to cut here">${shown ? '✂' : ''}</button>`
+        ? `<button class="gap${cut ? ' cut' : ''}${r.done && boundary ? ' correct-cut' : ''}${r.done && cut && !boundary ? ' wrong-cut' : ''}${cursor ? ' cursor' : ''}" data-gap="${gap}" title="Tap to cut here">${shown ? '✂' : ''}</button>`
         : '');
   }).join('');
   const parts = r.done ? r.roots.map((root) => `<span class="part">${root} <i>(${ROOTS[root]})</i></span>`).join(' + ') : '';
@@ -147,7 +152,7 @@ function renderSplit(r) {
     <div class="round-tag split-tag">✂️ SPLIT — Round ${game.roundIndex + 1} of ${TOTAL_ROUNDS}</div>
     <p class="def-label">Cut this word at its root boundaries:</p>
     <div class="split-word">${gaps}</div>
-    <p class="split-hint">Tap <b>between</b> letters to place a ✂ cut, tap again to remove it. Then press Enter.</p>
+    <p class="split-hint">Tap <b>between</b> letters to place a ✂ cut, tap again to remove it. Keys: <b>← →</b> move the cursor, <b>Space</b> cut, then press Enter.</p>
     ${parts ? `<p class="parts">Answer: ${parts} = <b>${r.word.word}</b></p>` : ''}
     <div class="round-actions">
       <button id="btn-submit-split" class="btn primary">✓ Check my cuts (Enter)</button>
@@ -173,7 +178,7 @@ function renderEnd() {
     </div>
     <p class="rank-ladder">Apprentice → Journeyman Wordwright → Wordsmith → Rootwright → <b>Master Rootwright</b></p>
     <button id="btn-again" class="big-btn">↻ Play again (R)</button>
-    <p class="keys">A fresh 10 words are drawn every game — 30 in the bank, 24 roots to master.</p>
+    <p class="keys">A fresh 10 words are drawn every game — 43 in the bank, 24 roots to master.</p>
   </section>`;
   $('#btn-again').addEventListener('click', () => { sfx.click(); startGame(); });
 }
@@ -197,11 +202,15 @@ function render() {
   if (sub) sub.addEventListener('click', onSubmitSplit);
 }
 
+function clampNote(deducted, penalty) {
+  return deducted < penalty ? ` (only −${deducted} applied — score stays 0, it never goes below zero)` : '';
+}
+
 function onTile(i) {
   const ev = pickTile(game, i);
   if (ev.type === 'noop') return;
   if (ev.type === 'correct') { sfx.correct(); feedback = `✓ ${ev.root} — “${ROOTS[ev.root]}” snaps in! +${ev.pts} (×${ev.mult}).`; announce(feedback); render(); }
-  else if (ev.type === 'wrong') { sfx.wrong(); feedback = `✗ ${ev.root} means “${ROOTS[ev.root]}” — not the next root. −25, streak reset.`; announce(feedback); render(); }
+  else if (ev.type === 'wrong') { sfx.wrong(); feedback = `✗ ${ev.root} means “${ROOTS[ev.root]}” — not the next root. −25${clampNote(ev.deducted, 25)}, streak reset.`; announce(feedback); render(); }
   else if (ev.type === 'clear') {
     sfx.clear();
     feedback = `🎉 ${currentRound(game).word.word} complete! +${ev.pts} + ${ev.bonus} round bonus.`;
@@ -216,7 +225,7 @@ function onHint() {
   const ev = useHint(game);
   if (ev.type === 'noop') return;
   sfx.hint();
-  feedback = `💡 Hint: the next root is ${ev.root} (“${ROOTS[ev.root]}”). −40.`;
+  feedback = `💡 Hint: the next root is ${ev.root} (“${ROOTS[ev.root]}”). −40${clampNote(ev.deducted, 40)}.`;
   announce(feedback);
   render();
 }
@@ -231,7 +240,7 @@ function onSubmitSplit() {
   } else {
     sfx.wrong();
     const parts = r.roots.map((root) => `${root} (“${ROOTS[root]}”)`).join(' + ');
-    feedback = `✗ ${ev.wrong} wrong cut${ev.wrong === 1 ? '' : 's'}, ${ev.missed} missed. The true roots: ${parts}. −25.`;
+    feedback = `✗ ${ev.wrong} wrong cut${ev.wrong === 1 ? '' : 's'}, ${ev.missed} missed. The true roots: ${parts}. −25${clampNote(ev.deducted, 25)}.`;
   }
   announce(feedback);
   stopTimer();
@@ -248,7 +257,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === '?') { toggleHelp(!$('#help-overlay').classList.contains('hidden')); return; }
   }
   if (e.key.toLowerCase() === 'm') { setMuted(!isMuted()); $('#btn-sound').textContent = isMuted() ? '♪̸' : '♪'; return; }
-  if (e.key.toLowerCase() === 'r') { stopTimer(); phase = 'title'; game = null; feedback = ''; toggleHelp(true); renderTitle(); updateHud(); return; }
+  if (e.key.toLowerCase() === 'r') { stopTimer(); phase = 'title'; game = null; feedback = ''; renderTitle(); updateHud(); return; }
   if (phase !== 'play' || !game) {
     if (e.key === 'Enter' && phase === 'title') startGame();
     return;
@@ -256,6 +265,11 @@ document.addEventListener('keydown', (e) => {
   const r = currentRound(game);
   if (e.key.toLowerCase() === 'h' && r.kind === 'BUILD') { onHint(); return; }
   if (r.kind === 'BUILD' && /^[1-7]$/.test(e.key)) { onTile(Number(e.key) - 1); return; }
+  if (r.kind === 'SPLIT') {
+    if (e.key === 'ArrowLeft') { splitCursor = Math.max(1, splitCursor - 1); render(); return; }
+    if (e.key === 'ArrowRight') { splitCursor = Math.min(currentRound(game).word.word.length - 1, splitCursor + 1); render(); return; }
+    if (e.key === ' ') { e.preventDefault(); if (!r.done) { sfx.click(); toggleCut(game, splitCursor); render(); } return; }
+  }
   if (r.kind === 'SPLIT' && e.key === 'Enter') { onSubmitSplit(); }
 });
 
@@ -279,7 +293,15 @@ function stageShot() {
     return;
   }
   if (SHOT === 'split') {
-    game.roundIndex = game.rounds.findIndex((r) => r.kind === 'SPLIT');
+    // Play rounds 1..N honestly first, so the HUD shows a real played-through score.
+    const target = game.rounds.findIndex((r) => r.kind === 'SPLIT');
+    for (let i = 0; i < target; i++) {
+      game.roundIndex = i;
+      const r = game.rounds[i];
+      if (r.kind === 'BUILD') r.roots.forEach((root) => pickTile(game, r.tray.indexOf(root)));
+      else { r.boundaries.forEach((b) => toggleCut(game, b)); submitSplit(game); }
+    }
+    game.roundIndex = target;
     const r = currentRound(game);
     toggleCut(game, r.boundaries[0]);
     feedback = '';
