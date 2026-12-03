@@ -37,7 +37,8 @@ export function newGame(seed) {
 function makeRound(word, kind, rand) {
   const r = { kind, word, def: word.def, roots: word.roots, placed: [], cuts: new Set(), done: false, cleared: false, hinted: new Set(), timedOut: false };
   if (kind === 'BUILD') {
-    const decoys = shuffle(Object.keys(ROOTS).filter((x) => !word.roots.includes(x)), rand).slice(0, 5);
+    // Tray always holds 7 tiles: correct roots + decoys to fill.
+    const decoys = shuffle(Object.keys(ROOTS).filter((x) => !word.roots.includes(x)), rand).slice(0, 7 - word.roots.length);
     r.tray = shuffle([...word.roots, ...decoys], rand);
     r.used = new Set();
   } else {
@@ -81,8 +82,9 @@ export function pickTile(g, i) {
     return { type: 'correct', root, pts, mult };
   }
   g.streak = 0;
+  const before = g.score;
   g.score = Math.max(0, g.score - 25);
-  return { type: 'wrong', root, penalty: 25 };
+  return { type: 'wrong', root, penalty: 25, deducted: before - g.score };
 }
 
 export function useHint(g) {
@@ -91,9 +93,10 @@ export function useHint(g) {
   const next = r.roots[r.placed.length];
   const i = r.tray.findIndex((t, idx) => t === next && !r.used.has(idx));
   if (i < 0) return { type: 'noop' };
+  const before = g.score;
   g.score = Math.max(0, g.score - 40);
   r.hinted.add(i);
-  return { type: 'hint', index: i, root: next, cost: 40 };
+  return { type: 'hint', index: i, root: next, cost: 40, deducted: before - g.score };
 }
 
 // SPLIT: toggle a cut between letters (gap index 1..len-1).
@@ -128,10 +131,11 @@ export function submitSplit(g) {
     return { type: 'clear', pts, mult };
   }
   g.streak = 0;
+  const before = g.score;
   g.score = Math.max(0, g.score - 25);
   r.done = true;
   r.cleared = false;
-  return { type: 'wrong', right, wrong, missed, penalty: 25 };
+  return { type: 'wrong', right, wrong, missed, penalty: 25, deducted: before - g.score };
 }
 
 export function endRound(g, timedOut = false) {
