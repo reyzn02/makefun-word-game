@@ -1,4 +1,4 @@
-// ROOTWRIGHT word bank: 30 words, 24 roots, every word an exact
+// ROOTWRIGHT word bank: 43 words, 24 roots, every word an exact
 // concatenation of its roots (no leftover letters, no silent suffixes).
 export const ROOTS = {
   HYDRO: 'water', PHOBIA: 'fear', PHOTO: 'light', TELE: 'far away',
@@ -41,6 +41,19 @@ export const WORDS = [
   { word: 'PHOTOPHONE', roots: ['PHOTO', 'PHONE'], def: 'an early device that sent sound on a beam of light' },
   { word: 'CHRONOGRAPH', roots: ['CHRONO', 'GRAPH'], def: 'an instrument that records time' },
   { word: 'TELEPHOTO', roots: ['TELE', 'PHOTO'], def: 'a lens that brings far things close' },
+  { word: 'TELEPHOTOGRAPH', roots: ['TELE', 'PHOTO', 'GRAPH'], def: 'a photograph taken from far away with a long lens' },
+  { word: 'MICROPHOTOGRAPH', roots: ['MICRO', 'PHOTO', 'GRAPH'], def: 'a tiny photograph of something very small' },
+  { word: 'BIOTELEMETER', roots: ['BIO', 'TELE', 'METER'], def: 'a tool that measures a living body from far away' },
+  { word: 'HYDROGRAPH', roots: ['HYDRO', 'GRAPH'], def: 'a chart that records water flow over time' },
+  { word: 'PHOTOMETER', roots: ['PHOTO', 'METER'], def: 'a tool that measures light' },
+  { word: 'HYDROMETER', roots: ['HYDRO', 'METER'], def: 'a tool that measures how dense a liquid is' },
+  { word: 'GEOMETER', roots: ['GEO', 'METER'], def: 'one who measures the earth — a surveyor' },
+  { word: 'AUDIOLOGY', roots: ['AUDIO', 'LOGY'], def: 'the study of hearing' },
+  { word: 'PHOTOPHILE', roots: ['PHOTO', 'PHILE'], def: 'a creature that loves light' },
+  { word: 'HYDROPHILE', roots: ['HYDRO', 'PHILE'], def: 'something that loves water' },
+  { word: 'MICROLOGY', roots: ['MICRO', 'LOGY'], def: 'the study of tiny things' },
+  { word: 'BIOMETER', roots: ['BIO', 'METER'], def: 'a tool that measures something living' },
+  { word: 'GEOPHILE', roots: ['GEO', 'PHILE'], def: 'a creature that loves the earth' },
 ];
 
 // Sanity: every word must equal its roots joined, every root must have a meaning.
