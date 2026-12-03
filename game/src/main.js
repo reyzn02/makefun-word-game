@@ -254,10 +254,10 @@ function toggleHelp(show) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === '?' || (e.key.toLowerCase() === 'h' && phase !== 'play')) {
-    if (e.key === '?') { toggleHelp(!$('#help-overlay').classList.contains('hidden')); return; }
+    if (e.key === '?') { toggleHelp($('#help-overlay').classList.contains('hidden')); return; }
   }
   if (e.key.toLowerCase() === 'm') { setMuted(!isMuted()); $('#btn-sound').textContent = isMuted() ? '♪̸' : '♪'; return; }
-  if (e.key.toLowerCase() === 'r') { stopTimer(); phase = 'title'; game = null; feedback = ''; renderTitle(); updateHud(); return; }
+  if (e.key.toLowerCase() === 'r') { stopTimer(); toggleHelp(false); phase = 'title'; game = null; feedback = ''; renderTitle(); updateHud(); return; }
   if (phase !== 'play' || !game) {
     if (e.key === 'Enter' && phase === 'title') startGame();
     return;
