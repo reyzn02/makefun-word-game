@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOTWRIGHT — Build Words from Their Bones</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">🔨 ROOTWRIGHT</div>
+    <div class="hud">
+      <span id="hud-round">Round –/10</span>
+      <span id="hud-score">Score 0</span>
+      <span id="hud-streak">Streak ×1</span>
+      <span id="hud-timer">0:45</span>
+    </div>
+    <button id="btn-help" class="icon-btn" title="How to play (?)">?</button>
+    <button id="btn-sound" class="icon-btn" title="Mute (M)">♪</button>
+  </header>
+
+  <main id="screen"></main>
+
+  <footer id="foot">
+    <span>BUILD words from roots · SPLIT words back into roots · Keys: 1–7 tiles · Enter submit split · H hint · R restart</span>
+  </footer>
+</div>
+<div id="help-overlay" class="hidden" role="dialog" aria-label="How to play">
+  <div class="help-card">
+    <h2>How to play ROOTWRIGHT</h2>
+    <p class="tagline">You never type a letter. Words are <b>built from roots</b> — Greek &amp; Latin
+    parts, each with a meaning — and taken apart the same way.</p>
+    <h3>🔨 BUILD rounds</h3>
+    <p>A definition is shown, e.g. <i>“fear of water”</i>. Click root tiles in order to
+    assemble the word: <b>HYDRO</b> (water) + <b>PHOBIA</b> (fear) = <b>HYDROPHOBIA</b>.
+    Wrong tile? It wobbles and costs 25 points.</p>
+    <h3>✂️ SPLIT rounds</h3>
+    <p>A whole word is shown, e.g. <b>TELESCOPE</b>. Tap <i>between</i> letters to cut it
+    at its root boundaries: <b>TELE | SCOPE</b> (far + see). Press Enter to check your cuts.</p>
+    <h3>Scoring</h3>
+    <p><b>+100</b> per correct root · <b>+50</b> round-clear bonus · streak multiplier up to
+    <b>×3</b> · <b>−25</b> wrong pick · hint <b>−40</b> · <b>45 s</b> per round · no lives —
+    10 rounds, then your rank: Apprentice → <b>Master Rootwright</b>.</p>
+    <h3>Controls</h3>
+    <p>Mouse: click tiles / gaps / buttons. Keyboard: <b>1–7</b> pick a tray tile,
+    <b>Enter</b> submit a split, <b>H</b> hint, <b>M</b> mute, <b>R</b> restart.</p>
+    <button id="btn-close-help">Got it — build some words!</button>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
